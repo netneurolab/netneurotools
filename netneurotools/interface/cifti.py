@@ -111,7 +111,8 @@ def extract_cifti_surface(data, axis, surf_name):
     Returns
     -------
     surf_data : np.ndarray
-        Surface data.
+        Data for the full surface, with zeros at vertices omitted from the
+        brain model.
 
     References
     ----------
@@ -131,11 +132,11 @@ def extract_cifti_surface(data, axis, surf_name):
             f"Multiple structures named {surf_name}", f"Structures: {found}"
         )
     else:
-        name, data_indices, model = found[0]  # noqa: F841
+        name, data_indices, model = found[0]
 
     data = data.T[data_indices]
     vtx_indices = model.vertex
-    surf_data = np.zeros((vtx_indices.max() + 1,) + data.shape[1:], dtype=data.dtype)
+    surf_data = np.zeros((model.nvertices[name],) + data.shape[1:], dtype=data.dtype)
     surf_data[vtx_indices] = data
 
     return surf_data
