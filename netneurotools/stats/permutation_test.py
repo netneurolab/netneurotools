@@ -154,6 +154,10 @@ def permtest_rel(a, b, axis=0, n_perm=1000, seed=0):
     if a.size == 0 or b.size == 0:
         return np.nan, np.nan
 
+    # move the observations to the first axis, so that the labels of each pair
+    # are swapped independently below
+    a, b, axis = np.moveaxis(a, axis, 0), np.moveaxis(b, axis, 0), 0
+
     # calculate original difference in means
     ab = np.stack([a, b], axis=0)
     if ab.ndim < 3:
