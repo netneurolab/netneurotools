@@ -32,14 +32,24 @@ def test_permtest_rel():
     d, p = stats.permtest_rel(rvs1_2D.T, rvs2_2D.T, axis=0, seed=1234)
     assert np.allclose([d, p], dpr)
 
-    # but the p-value will differ here because of _how_ we're drawing the
-    # random permutations... it would be nice if this was consistent, but as
-    # yet i don't have a great idea on how to make that happen without assuming
-    # a whole lot about the data
-    pr = 0.51248751
-    tpr = ([dr, -dr], [pr, pr])
+    # the result does not depend on which axis holds the observations
     d, p = stats.permtest_rel(rvs1_2D, rvs2_2D, axis=1, seed=1234)
-    assert np.allclose([d, p], tpr)
+    assert np.allclose([d, p], dpr)
+
+
+@pytest.mark.parametrize("n_tests", [2, 3])
+def test_permtest_rel_axis(n_tests):
+    """Test that a strong effect is found along any axis."""
+    rs = np.random.RandomState(1234)
+    a = rs.normal(size=(100, n_tests))
+    b = a + 1 + rs.normal(scale=0.1, size=(100, n_tests))
+
+    d0, p0 = stats.permtest_rel(a, b, axis=0, n_perm=200)
+    assert np.allclose(p0, 1 / 201)
+    for axis in [1, -1]:
+        d1, p1 = stats.permtest_rel(a.T, b.T, axis=axis, n_perm=200)
+        assert np.allclose(d1, d0)
+        assert np.allclose(p1, p0)
 
 
 def test_permtest_pearsonr():
