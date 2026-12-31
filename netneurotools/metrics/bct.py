@@ -317,7 +317,7 @@ def communicability_bin(adjacency, normalize=False):
            [1.47624622, 2.71828183, 3.19452805],
            [3.19452805, 0.        , 4.19452805]])
     """
-    if not np.any(np.logical_or(adjacency == 0, adjacency == 1)):
+    if not np.all(np.logical_or(adjacency == 0, adjacency == 1)):
         raise ValueError("Provided adjancecy matrix must be unweighted.")
 
     # normalize by largest eigenvalue to prevent communicability metric from
