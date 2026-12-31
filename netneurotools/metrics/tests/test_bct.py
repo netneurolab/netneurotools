@@ -16,6 +16,11 @@ def test_communicability_bin():
     with pytest.raises(ValueError):
         metrics.communicability_bin(rs.rand(100, 100))
 
+    # weighted networks usually contain zeros, e.g. on the diagonal
+    weighted = np.array([[0, 0.5, 0], [0.5, 0, 0.2], [0, 0.2, 0]])
+    with pytest.raises(ValueError):
+        metrics.communicability_bin(weighted)
+
 
 def test_communicability_wei():
     """Test communicability_wei function."""
